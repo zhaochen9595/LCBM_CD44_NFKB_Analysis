@@ -1,0 +1,8 @@
+library_id,patient_id,selection_rule,include_status
+LC_01,Patient_LC_01,GEO Characteristics explicitly annotated as lung cancer bone metastasis,included
+LC_02,Patient_LC_02,GEO Characteristics explicitly annotated as lung cancer bone metastasis,included
+LC_03,Patient_LC_03,GEO Characteristics explicitly annotated as lung cancer bone metastasis,included
+LC_04,Patient_LC_04,GEO Characteristics explicitly annotated as lung cancer bone metastasis,included
+LC_05_1,Patient_LC_05,GEO Characteristics explicitly annotated as lung cancer bone metastasis,included_same_patient_as_LC_05_2
+LC_05_2,Patient_LC_05,GEO Characteristics explicitly annotated as lung cancer bone metastasis,included_same_patient_as_LC_05_1
+LC_06,Patient_LC_06,GEO Characteristics explicitly annotated as lung cancer bone metastasis,included

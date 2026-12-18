@@ -1,0 +1,296 @@
+VERBATIM HISTORICAL CONSOLE-OUTPUT EXCERPTS
+Source worksheet/file: 41_pySCENIC_代码结果.txt
+Purpose and boundary: Alternative pySCENIC approach on the same underlying dataset; 10,000-cell scoring background, all 8,195 pre-osteoclasts retained, and prior environment record dated 2026-04-22. Over-strong historical interpretation lines are intentionally outside the excerpt ranges.
+These are prior records, not output from a new run during final revision.
+Line ranges refer to the extracted source worksheet text. Excerpt separators are editorial; copied lines are unchanged.
+
+===== VERBATIM EXCERPT: source lines 148-206 =====
+> # ==============================================================================
+> # 1. Load Seurat Object & Subsample 10,000 cells
+> # ==============================================================================
+> cat("\n[1] Loading Seurat object...\n")
+
+[1] Loading Seurat object...
+> # Try alternative path if primary not found
+> if (!file.exists(seurat_rds)) {
++   seurat_rds <- file.path(base_path, "07_Clustering_Publication",
++                           "seurat_clustered_publication.rds")
++ }
+> if (!file.exists(seurat_rds)) {
++   stop("Seurat .rds not found. Edit 'seurat_rds' path in Section 0.\n",
++        "  Checked:\n    ", file.path(base_path, "05_CellAnnotation_Optimized",
++                                      "seurat_annotated_optimized.rds"),
++        "\n    ", file.path(base_path, "07_Clustering_Publication",
++                            "seurat_clustered_publication.rds"))
++ }
+> seurat_obj <- readRDS(seurat_rds)
+> cat("  Full object:", ncol(seurat_obj), "cells x", nrow(seurat_obj), "genes\n")
+  Full object: 65867 cells x 13518 genes
+> # Find pre-osteoclast cells
+> ct_col <- "cell_type_final"
+> if (!ct_col %in% colnames(seurat_obj@meta.data)) {
++   cat("  Available metadata columns:",
++       paste(head(colnames(seurat_obj@meta.data), 20), collapse = ", "), "\n")
++   stop("Column '", ct_col, "' not found in metadata")
++ }
+> oc_pattern <- "Pre.?Osteoclast"
+> oc_cells <- colnames(seurat_obj)[grep(oc_pattern,
++                                       as.character(seurat_obj@meta.data[[ct_col]]), ignore.case = TRUE)]
+> cat("  Pre-osteoclast cells:", length(oc_cells), "\n")
+  Pre-osteoclast cells: 8195 
+> if (length(oc_cells) == 0) {
++   cat("  Cell types in dataset:\n")
++   print(table(seurat_obj@meta.data[[ct_col]]))
++   stop("No pre-osteoclast cells found. Check cell_type_final values above.")
++ }
+> # Subsample: include ALL pre-osteoclasts, fill to 10K with random other cells
+> n_target <- 10000
+> n_oc <- length(oc_cells)
+> if (n_oc >= n_target) {
++   sub_cells <- oc_cells[1:n_target]  # Safety cap
++   cat("  Using", n_target, "pre-osteoclasts\n")
++ } else {
++   other_cells <- setdiff(colnames(seurat_obj), oc_cells)
++   fill_cells <- if (length(other_cells) < (n_target - n_oc)) {
++     other_cells
++   } else {
++     sample(other_cells, n_target - n_oc)
++   }
++   sub_cells <- c(oc_cells, fill_cells)
++   cat("  Subsample:", n_oc, "pre-osteoclasts +", length(fill_cells),
++       "random cells =", length(sub_cells), "total\n")
++ }
+  Subsample: 8195 pre-osteoclasts + 1805 random cells = 10000 total
+> seurat_sub <- subset(seurat_obj, cells = sub_cells)
+> cat("  Subset:", ncol(seurat_sub), "cells x", nrow(seurat_sub), "genes\n")
+  Subset: 10000 cells x 13518 genes
+
+===== VERBATIM EXCERPT: source lines 321-372 =====
+> # ==============================================================================
+> # 4. Load pySCENIC Results & Regulon Diagnostics
+> # ==============================================================================
+> cat("\n[4] Loading pySCENIC AUCell results...\n")
+
+[4] Loading pySCENIC AUCell results...
+> if (!file.exists(auc_out)) stop("pySCENIC AUCell output not found: ", auc_out)
+> scenic_auc <- read.csv(auc_out, row.names = 1)
+> cat("  pySCENIC matrix:", nrow(scenic_auc), "cells x", ncol(scenic_auc), "regulons\n")
+  pySCENIC matrix: 10000 cells x 152 regulons
+> # Identify NFATc1 and NFKB regulon columns (flexible naming)
+> nfatc1_cols <- grep("NFATc1|NFATC1|NFAT2", colnames(scenic_auc),
++                     value = TRUE, ignore.case = TRUE)
+> nfkb_cols   <- grep("NFKB|NF-kB|RELA|NFKB1", colnames(scenic_auc),
++                     value = TRUE, ignore.case = TRUE)
+> cat("  NFATc1 regulon columns:",
++     if (length(nfatc1_cols) > 0) paste(nfatc1_cols, collapse = ", ") else "NONE", "\n")
+  NFATc1 regulon columns: NONE 
+> cat("  NFKB  regulon columns:",
++     if (length(nfkb_cols) > 0) paste(nfkb_cols, collapse = ", ") else "NONE", "\n")
+  NFKB  regulon columns: NFKB1..., NFKB2..., RELA... 
+> # ---- Regulon diagnostics for manuscript reporting ----
+> all_regulons <- colnames(scenic_auc)
+> cat("\n  --- pySCENIC regulon diagnostics (for manuscript) ---\n")
+
+  --- pySCENIC regulon diagnostics (for manuscript) ---
+> cat("  Total regulons inferred:", length(all_regulons), "\n")
+  Total regulons inferred: 152 
+> # Check for osteoclast-related TFs that SHOULD have been detected
+> oc_tfs_of_interest <- c("NFATc1", "NFATC1", "NFAT2", "MITF", "MAFB", "FOS", "JUN",
++                         "SPI1", "NFKB1", "RELA", "RELB", "NFKB2", "STAT3", "CEBPB")
+> detected_oc <- oc_tfs_of_interest[
++   sapply(oc_tfs_of_interest, function(tf) any(grepl(tf, all_regulons, ignore.case = TRUE)))]
+> undetected_oc <- setdiff(oc_tfs_of_interest, detected_oc)
+> cat("  Osteoclast-related TFs detected:",
++     if (length(detected_oc) > 0) paste(detected_oc, collapse = ", ") else "NONE", "\n")
+  Osteoclast-related TFs detected: MAFB, FOS, JUN, SPI1, NFKB1, RELA, RELB, NFKB2, STAT3, CEBPB 
+> cat("  Osteoclast-related TFs NOT detected:",
++     paste(undetected_oc, collapse = ", "), "\n")
+  Osteoclast-related TFs NOT detected: NFATc1, NFATC1, NFAT2, MITF 
+> cat("  Suggested manuscript statement:\n")
+  Suggested manuscript statement:
+> cat(sprintf(paste0(
++   "    'pySCENIC inferred %d regulons from 10,000 cells (8,195 pre-osteoclasts);\n",
++   "     no NFATc1 regulon was detected, consistent with post-translational\n",
++   "     NFATc1 activation. NF-κB subunit-specific regulons (NFKB1, NFKB2, RELA)\n",
++   "     were detected, enabling subunit-level correlation analysis.'\n"),
++   length(all_regulons)))
+    'pySCENIC inferred 152 regulons from 10,000 cells (8,195 pre-osteoclasts);
+     no NFATc1 regulon was detected, consistent with post-translational
+     NFATc1 activation. NF-κB subunit-specific regulons (NFKB1, NFKB2, RELA)
+     were detected, enabling subunit-level correlation analysis.'
+
+===== VERBATIM EXCERPT: source lines 425-505 =====
+> # ==============================================================================
+> # 7. Core Comparison: pySCENIC vs AUCell
+> # ==============================================================================
+> cat("\n[7] Running Spearman correlations...\n")
+
+[7] Running Spearman correlations...
+> oc_sub <- intersect(oc_cells, colnames(seurat_sub))
+> cat("  Pre-osteoclasts in subsample:", length(oc_sub), "\n")
+  Pre-osteoclasts in subsample: 8195 
+> if (length(oc_sub) < 30) {
++   stop("Too few pre-osteoclasts (", length(oc_sub), "). Need >= 30.")
++ }
+> results <- data.frame()
+> # --- pySCENIC regulons ---
+> for (entry in list(
++   list(cols = nfatc1_cols, label = "NFATc1"),
++   list(cols = nfkb_cols,   label = "NFKB")
++ )) {
++   for (tf_col in entry$cols) {
++     if (!tf_col %in% colnames(scenic_auc)) next
++     for (rec in c("CD44", "ITGB5")) {
++       if (!rec %in% names(gene_vecs)) next
++       common <- intersect(oc_sub, rownames(scenic_auc))
++       if (length(common) < 30) next
++       
++       # All pre-osteoclasts
++       sp <- cor.test(gene_vecs[[rec]][common], scenic_auc[common, tf_col],
++                      method = "spearman", exact = FALSE)
++       results <- rbind(results, data.frame(
++         Method = "pySCENIC", Receptor = rec, TF = entry$label,
++         Regulon = tf_col, N = length(common),
++         Rho = round(sp$estimate, 4), P = sp$p.value,
++         stringsAsFactors = FALSE))
++       
++       # Positive-only for sparsely expressed genes (< 50% detection)
++       if (rec %in% names(gene_vecs) && mean(gene_vecs[[rec]] > 0) < 0.50) {
++         pos_cells <- common[gene_vecs[[rec]][common] > 0]
++         if (length(pos_cells) >= 30) {
++           sp2 <- cor.test(gene_vecs[[rec]][pos_cells],
++                           scenic_auc[pos_cells, tf_col],
++                           method = "spearman", exact = FALSE)
++           results <- rbind(results, data.frame(
++             Method = "pySCENIC (pos-only)", Receptor = paste0(rec, "+"),
++             TF = entry$label, Regulon = tf_col, N = length(pos_cells),
++             Rho = round(sp2$estimate, 4), P = sp2$p.value,
++             stringsAsFactors = FALSE))
++         }
++       }
++       cat(sprintf("  pySCENIC: %s x %s  rho = %+.4f  P = %.2e  (n = %d)\n",
++                   rec, tf_col, sp$estimate, sp$p.value, length(common)))
++     }
++   }
++ }
+  pySCENIC: CD44 x NFKB1...  rho = +0.2621  P = 9.01e-129  (n = 8195)
+  pySCENIC: ITGB5 x NFKB1...  rho = -0.4803  P = 0.00e+00  (n = 8195)
+  pySCENIC: CD44 x NFKB2...  rho = +0.1122  P = 2.29e-24  (n = 8195)
+  pySCENIC: ITGB5 x NFKB2...  rho = -0.1220  P = 1.56e-28  (n = 8195)
+  pySCENIC: CD44 x RELA...  rho = -0.0128  P = 2.48e-01  (n = 8195)
+  pySCENIC: ITGB5 x RELA...  rho = +0.2895  P = 5.37e-158  (n = 8195)
+> # --- Our curated AUCell regulons ---
+> for (rec in c("CD44", "ITGB5")) {
++   if (!rec %in% names(gene_vecs)) next
++   for (tf in c("NFATc1", "NFKB")) {
++     if (!tf %in% colnames(our_auc_t)) next
++     common <- intersect(oc_sub, rownames(our_auc_t))
++     if (length(common) < 30) next
++     sp <- cor.test(gene_vecs[[rec]][common], our_auc_t[common, tf],
++                    method = "spearman", exact = FALSE)
++     results <- rbind(results, data.frame(
++       Method = "AUCell (curated)", Receptor = rec, TF = tf,
++       Regulon = paste0(tf, "_curated"), N = length(common),
++       Rho = round(sp$estimate, 4), P = sp$p.value,
++       stringsAsFactors = FALSE))
++     cat(sprintf("  AUCell:   %s x %s  rho = %+.4f  P = %.2e\n",
++                 rec, tf, sp$estimate, sp$p.value))
++   }
++ }
+  AUCell:   CD44 x NFATc1  rho = -0.0952  P = 5.62e-18
+  AUCell:   CD44 x NFKB  rho = +0.1912  P = 2.42e-68
+  AUCell:   ITGB5 x NFATc1  rho = +0.4742  P = 0.00e+00
+  AUCell:   ITGB5 x NFKB  rho = -0.1264  P = 1.54e-30
+
+===== VERBATIM EXCERPT: source lines 588-643 =====
+> # ---- Print final summary ----
+> cat("\n==========================================================================\n")
+
+==========================================================================
+> cat("  pySCENIC SUBSAMPLE VALIDATION — FINAL RESULTS\n")
+  pySCENIC SUBSAMPLE VALIDATION — FINAL RESULTS
+> cat("==========================================================================\n")
+==========================================================================
+> cat("  Subsample:", ncol(seurat_sub), "cells (", length(oc_sub), "pre-osteoclasts)\n")
+  Subsample: 10000 cells ( 8195 pre-osteoclasts)
+> cat("  pySCENIC regulons detected: NFATc1 =", length(nfatc1_cols),
++     "  NFKB =", length(nfkb_cols), "\n")
+  pySCENIC regulons detected: NFATc1 = 0   NFKB = 3 
+> cat("  Total regulons from pySCENIC:", ncol(scenic_auc), "\n")
+  Total regulons from pySCENIC: 152 
+> cat("  Total comparisons:", nrow(results),
++     "(Bonferroni alpha =", sprintf("%.4f", 0.05 / max(n_tests, 1)), ")\n\n")
+  Total comparisons: 13 (Bonferroni alpha = 0.0038 )
+
+> if (nrow(results) > 0) {
++   results$Rho     <- as.numeric(results$Rho)
++   results$P       <- as.numeric(results$P)
++   results$P_adj   <- as.numeric(results$P_adj)
++   results$N       <- as.numeric(results$N)
++   
++   # Header: all %s (strings only)
++   cat(sprintf(" %-25s | %-6s | %-15s : %-5s     %-10s  %-12s  %-6s\n",
++               "Method", "Rec.", "Regulon", "Rho", "P", "P_adj", "N"))
++   cat(paste(rep("-", 95), collapse = ""), "\n")
++   for (i in 1:nrow(results)) {
++     cat(sprintf(" %-25s | %-6s | %-15s : %+.4f   %.2e    %.2e    %d %s\n",
++                 as.character(results$Method[i]),
++                 as.character(results$Receptor[i]),
++                 as.character(results$TF[i]),
++                 as.numeric(results$Rho[i]),
++                 as.numeric(results$P[i]),
++                 as.numeric(results$P_adj[i]),
++                 as.integer(results$N[i]),
++                 as.character(results$Sig_adj[i])))
++   }
++ }
+ Method                    | Rec.   | Regulon         : Rho       P           P_adj         N     
+----------------------------------------------------------------------------------------------- 
+ pySCENIC                  | CD44   | NFKB            : +0.2621   9.01e-129    1.17e-127    8195 ***
+ pySCENIC                  | ITGB5  | NFKB            : -0.4803   0.00e+00    0.00e+00    8195 ***
+ pySCENIC (pos-only)       | ITGB5+ | NFKB            : +0.1631   1.56e-09    2.02e-08    1354 ***
+ pySCENIC                  | CD44   | NFKB            : +0.1122   2.29e-24    2.97e-23    8195 ***
+ pySCENIC                  | ITGB5  | NFKB            : -0.1220   1.56e-28    2.03e-27    8195 ***
+ pySCENIC (pos-only)       | ITGB5+ | NFKB            : +0.1397   2.48e-07    3.22e-06    1354 ***
+ pySCENIC                  | CD44   | NFKB            : -0.0128   2.48e-01    1.00e+00    8195 ns
+ pySCENIC                  | ITGB5  | NFKB            : +0.2895   5.37e-158    6.98e-157    8195 ***
+ pySCENIC (pos-only)       | ITGB5+ | NFKB            : -0.1213   7.64e-06    9.94e-05    1354 ***
+ AUCell (curated)          | CD44   | NFATc1          : -0.0952   5.62e-18    7.31e-17    8195 ***
+ AUCell (curated)          | CD44   | NFKB            : +0.1912   2.42e-68    3.14e-67    8195 ***
+ AUCell (curated)          | ITGB5  | NFATc1          : +0.4742   0.00e+00    0.00e+00    8195 ***
+ AUCell (curated)          | ITGB5  | NFKB            : -0.1264   1.54e-30    2.01e-29    8195 ***
+
+===== VERBATIM EXCERPT: source lines 670-702 =====
+> cat("\n  Output files:\n")
+
+  Output files:
+> cat("    CSV (results):         ", file.path(output_dir, "pySCENIC_comparison_results.csv"), "\n")
+    CSV (results):          /home/y7000/R analysis/results/pySCENIC_Validation/pySCENIC_comparison_results.csv 
+> cat("    CSV (supp. table):     ", file.path(output_dir, "Supplementary_Table_pySCENIC.csv"), "\n")
+    CSV (supp. table):      /home/y7000/R analysis/results/pySCENIC_Validation/Supplementary_Table_pySCENIC.csv 
+> cat("    PDF:                   ", file.path(fig_dir, "pySCENIC_vs_AUCell_Comparison.pdf"), "\n")
+    PDF:                    /home/y7000/R analysis/results/pySCENIC_Validation/Figures/pySCENIC_vs_AUCell_Comparison.pdf 
+> cat("    TIFF:                  ", file.path(fig_dir, "pySCENIC_vs_AUCell_Comparison.tiff"), "\n")
+    TIFF:                   /home/y7000/R analysis/results/pySCENIC_Validation/Figures/pySCENIC_vs_AUCell_Comparison.tiff 
+> # ---- Session info for reproducibility ----
+> cat("\n  --- Session Info (for reproducibility) ---\n")
+
+  --- Session Info (for reproducibility) ---
+> cat("  R version:", R.version.string, "\n")
+  R version: R version 4.5.2 (2025-10-31) 
+> cat("  Seurat:", as.character(packageVersion("Seurat")), "\n")
+  Seurat: 5.4.0 
+> cat("  AUCell:", as.character(packageVersion("AUCell")), "\n")
+  AUCell: 1.32.0 
+> cat("  ggplot2:", as.character(packageVersion("ggplot2")), "\n")
+  ggplot2: 4.0.2 
+> cat("  dplyr:", as.character(packageVersion("dplyr")), "\n")
+  dplyr: 1.2.0 
+> cat("  pySCENIC binary:", pyscenic_bin, "\n")
+  pySCENIC binary: /home/y7000/miniconda3/envs/pyscenic/bin/pyscenic 
+> cat("  conda env:", conda_env, "\n")
+  conda env: pyscenic 
+> cat("  Seed:", 2024, "\n")
+  Seed: 2024 
+> cat("  Date:", format(Sys.time(), "%Y-%m-%d %H:%M:%S"), "\n")
+  Date: 2026-04-22 08:59:22 

@@ -1,0 +1,14 @@
+VERBATIM HISTORICAL CONSOLE-OUTPUT EXCERPTS
+Source worksheet/file: 27_Sheet10.5.1.txt
+Purpose and boundary: A nearby historical validation record. The manuscript retains the locked rounded values rho=0.148 and -0.255; minor differences between historical runs are not silently merged.
+These are prior records, not output from a new run during final revision.
+Line ranges refer to the extracted source worksheet text. Excerpt separators are editorial; copied lines are unchanged.
+
+===== VERBATIM EXCERPT: source lines 1116-1122 =====
+Warning in asMethod(object) :
+  sparse->dense coercion: allocating vector of size 5.8 GiB  [Validation-Malignant] SPP1-high: 1363, SPP1-low: 1363
+  [Validation-PreOsteoclast] 3322 cells, Spearman correlation
+    CD44 vs NFATc1: rho=-0.256, P=5.48e-51
+    CD44 vs NFKB: rho=0.148, P=1.04e-17
+    CD44 vs AP1: rho=-0.327, P=1.37e-83
+    CD44 vs STAT3_OC: rho=-0.007, P=7.07e-01

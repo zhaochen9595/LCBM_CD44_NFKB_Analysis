@@ -1,0 +1,62 @@
+{
+  "SPP1": {
+    "field_kappa": 0.6292134831460674,
+    "field_agreed": 55,
+    "field_pairs": 66,
+    "case_kappa_delta_above_zero": 0.36363636363636365,
+    "case_agreed": 15,
+    "case_n": 22,
+    "ICC21": 0.43072289156626503,
+    "ICC_n": 22
+  },
+  "CD44": {
+    "field_kappa": 0.3529411764705883,
+    "field_agreed": 60,
+    "field_pairs": 66,
+    "case_kappa_delta_above_zero": 0.6071428571428572,
+    "case_agreed": 18,
+    "case_n": 22,
+    "ICC21": 0.6065573770491804,
+    "ICC_n": 22
+  },
+  "p65": {
+    "field_kappa": null,
+    "field_agreed": 69,
+    "field_pairs": 69,
+    "case_kappa_delta_above_zero": 0.5849056603773586,
+    "case_agreed": 18,
+    "case_n": 22,
+    "ICC21": 0.6175195143104943,
+    "ICC_n": 22
+  },
+  "RANKL": {
+    "field_kappa": 0.6606334841628959,
+    "field_agreed": 74,
+    "field_pairs": 75,
+    "case_kappa_delta_above_zero": 0.16806722689075626,
+    "case_agreed": 13,
+    "case_n": 22,
+    "ICC21": 0.49308014161570635,
+    "ICC_n": 22
+  },
+  "RUNX2": {
+    "field_kappa": 0.42595673876871876,
+    "field_agreed": 54,
+    "field_pairs": 69,
+    "case_kappa_delta_above_zero": 0.18181818181818177,
+    "case_agreed": 13,
+    "case_n": 22,
+    "ICC21": -0.043010752688172095,
+    "ICC_n": 22
+  },
+  "CTSK": {
+    "field_kappa": 0.3291666666666667,
+    "field_agreed": 55,
+    "field_pairs": 69,
+    "case_kappa_delta_above_zero": 0.09174311926605494,
+    "case_agreed": 13,
+    "case_n": 22,
+    "ICC21": null,
+    "ICC_n": null
+  }
+}

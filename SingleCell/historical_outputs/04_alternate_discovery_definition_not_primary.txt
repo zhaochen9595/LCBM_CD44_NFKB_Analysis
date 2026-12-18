@@ -1,0 +1,19 @@
+VERBATIM HISTORICAL CONSOLE-OUTPUT EXCERPTS
+Source worksheet/file: 24_Sheet10.1.1.txt
+Purpose and boundary: The 0.216/0.012 results are real historical outputs but use 9,789 broadly defined PreOsteoclast cells, different regulons and potentially a different expression layer; they are not substitutes for the strict 8,195-cell primary analysis.
+These are prior records, not output from a new run during final revision.
+Line ranges refer to the extracted source worksheet text. Excerpt separators are editorial; copied lines are unchanged.
+
+===== VERBATIM EXCERPT: source lines 3351-3355 =====
+  [PreOsteoclast] 9789 cells
+    CD44 vs NFATc1: rho=0.012, P=2.54e-01 ns
+    CD44 vs NFKB: rho=0.216, P=4.61e-104 ***
+    CD44 vs AP1: rho=0.131, P=1.77e-38 ***
+    CD44 vs STAT3_OC: rho=0.186, P=7.00e-77 ***
+
+===== VERBATIM EXCERPT: source lines 4366-4370 =====
+    [PreOsteoclast] 9789 cells
+      CD44 vs NFATc1: rho=0.012 ns
+      CD44 vs NFKB: rho=0.217 ***
+      CD44 vs AP1: rho=0.131 ***
+      CD44 vs STAT3_OC: rho=0.184 ***

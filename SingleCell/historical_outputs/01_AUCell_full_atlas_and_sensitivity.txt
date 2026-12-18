@@ -1,0 +1,248 @@
+VERBATIM HISTORICAL CONSOLE-OUTPUT EXCERPTS
+Source worksheet/file: 43_补充分析代码结果.txt
+Purpose and boundary: Primary strict-pre-osteoclast AUCell results, regulon-definition sensitivity, 20 scoring backgrounds, and 13-library aggregation. Cell-level P values are not patient-level evidence.
+These are prior records, not output from a new run during final revision.
+Line ranges refer to the extracted source worksheet text. Excerpt separators are editorial; copied lines are unchanged.
+
+===== VERBATIM EXCERPT: source lines 121-145 =====
+> seurat_obj <- readRDS(seurat_rds)
+> cat("  Total cells:", ncol(seurat_obj), " | Total genes:", nrow(seurat_obj), "\n")
+  Total cells: 65867  | Total genes: 13518 
+> # Cell type column
+> ct_col <- NULL
+> for (col in c("cell_type_final", "cell_type", "CellType", "seurat_clusters")) {
++   if (col %in% colnames(seurat_obj@meta.data)) { ct_col <- col; break }
++ }
+> if (is.null(ct_col)) stop("No cell type column found in metadata")
+> oc_pattern <- "Pre.?Osteoclast"
+> oc_cells <- colnames(seurat_obj)[grep(oc_pattern,
++                                       as.character(seurat_obj@meta.data[[ct_col]]), ignore.case = TRUE)]
+> cat("  Cell type column:", ct_col, "\n")
+  Cell type column: cell_type_final 
+> cat("  Pre-osteoclasts:", length(oc_cells), "\n")
+  Pre-osteoclasts: 8195 
+> # Sample column
+> sample_col <- NULL
+> for (col in c("orig.ident", "sample_id", "Sample", "patient_id")) {
++   if (col %in% colnames(seurat_obj@meta.data)) { sample_col <- col; break }
++ }
+> samples <- if (!is.null(sample_col)) as.character(seurat_obj@meta.data[[sample_col]]) else rep("unknown", ncol(seurat_obj))
+> cat("  Sample column:", if (!is.null(sample_col)) sample_col else "NOT FOUND",
++     "(", length(unique(samples)), "unique )\n")
+  Sample column: orig.ident ( 21 unique )
+
+===== VERBATIM EXCERPT: source lines 220-285 =====
+> cat("\n[SECTION 3] Computing AUCell regulons on full dataset\n")
+
+[SECTION 3] Computing AUCell regulons on full dataset
+> tf_regulons <- list(
++   NFATc1_corrected = c("CTSK","ACP5","DCSTAMP","OCSTAMP","ATP6V0D2","CALCR",
++                        "TCIRG1","CLCN7","LAPTM5","SIGLEC15","TNFRSF11A","FOS","JUN","JUNB",
++                        "SPI1","MITF","MAFB","FOSL2","PDPN","ITGB3","ITGAV","CSF1R","CTSD","CTSB"),
++   NFATc1_26 = c("CTSK","ACP5","DCSTAMP","OCSTAMP","ATP6V0D2","CALCR",
++                 "TCIRG1","CLCN7","LAPTM5","SIGLEC15","TNFRSF11A","FOS","JUN","JUNB",
++                 "SPI1","MITF","MAFB","FOSL2","PDPN","ITGB3","ITGAV","CSF1R","CTSD","CTSB",
++                 "NFKB1","RELA"),
++   NFATc1_core10 = c("CTSK","ACP5","DCSTAMP","OCSTAMP","ATP6V0D2",
++                     "CALCR","TCIRG1","CLCN7","LAPTM5","SIGLEC15"),
++   NFKB = c("TNFAIP3","NFKBIA","IL6","IL1B","CXCL8","CCL2","RELB","NFKB2",
++            "TRAF1","CIITA","IRF1","IFNG","CCL5","CXCL10","BCL2L1","BIRC3")
++ )
+> cat("  Gene availability:\n")
+  Gene availability:
+> for (rn in names(tf_regulons)) {
++   avail <- sum(tf_regulons[[rn]] %in% all_genes)
++   cat(sprintf("    %s: %d/%d (%.0f%%)\n", rn, avail, length(tf_regulons[[rn]]),
++               100 * avail / length(tf_regulons[[rn]])))
++ }
+    NFATc1_corrected: 21/24 (88%)
+    NFATc1_26: 23/26 (88%)
+    NFATc1_core10: 7/10 (70%)
+    NFKB: 16/16 (100%)
+> cat("  Computing AUCell (5-10 min for 65k cells)...\n")
+  Computing AUCell (5-10 min for 65k cells)...
+> ranks    <- AUCell_buildRankings(expr_counts, plotStats = FALSE, verbose = FALSE)
+> auc_full <- AUCell_calcAUC(tf_regulons, ranks, aucMaxRank = ceiling(nrow(expr_counts) * 0.05))
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1_corrected:       3 (12% of 24)
+        NFATc1_26:      3 (12% of 26)
+        NFATc1_core10:  3 (30% of 10)> rm(ranks); gc()
+             used    (Mb) gc trigger    (Mb)   max used    (Mb)
+Ncells   10042332   536.4   18332907   979.1   18332907   979.1
+Vcells 1325123809 10109.9 3006199826 22935.5 2349221914 17923.2
+> auc_t <- as.data.frame(t(getAUC(auc_full)))
+> cat("  AUCell:", nrow(auc_t), "cells x", ncol(auc_t), "regulons\n")
+  AUCell: 65867 cells x 4 regulons
+> # ==============================================================================
+> # SECTION 4: PARTIAL CORRELATION ON FULL DATASET
+> # ==============================================================================
+> cat("\n==========================================================================\n")
+
+==========================================================================
+> cat("[SECTION 4] PARTIAL CORRELATION (FULL DATASET)\n")
+[SECTION 4] PARTIAL CORRELATION (FULL DATASET)
+> cat("==========================================================================\n")
+==========================================================================
+> # --- 4a. Raw correlations in pre-OC subpopulation ---
+> cat(sprintf("\n  4a. Raw Spearman correlations (pre-OC, n=%d):\n", length(oc_cells)))
+
+  4a. Raw Spearman correlations (pre-OC, n=8195):
+> raw_res <- data.frame()
+> for (rec in c("CD44", "PTPRC", "CD14")) {
++   sp <- cor.test(gene_vecs[[rec]][oc_cells], auc_t[oc_cells, "NFKB"],
++                  method = "spearman", exact = FALSE)
++   raw_res <- rbind(raw_res, data.frame(Receptor = rec, Rho = round(sp$estimate, 4), P = sp$p.value))
++   cat(sprintf("    %s: rho = %+.4f  P = %.2e\n", rec, sp$estimate, sp$p.value))
++ }
+    CD44: rho = +0.1890  P = 8.38e-67
+    PTPRC: rho = +0.1623  P = 1.84e-49
+    CD14: rho = +0.0911  P = 1.46e-16
+> # --- 4b. Also compute in ALL cells for manuscript reconciliation ---
+
+===== VERBATIM EXCERPT: source lines 425-442 =====
+==========================================================================
+> # CD44-NFATc1 across definitions
+> cat("\n  CD44-NFATc1 across all regulon definitions (pre-OC):\n")
+
+  CD44-NFATc1 across all regulon definitions (pre-OC):
+> reg_res <- data.frame()
+> for (rn in c("NFATc1_core10", "NFATc1_corrected", "NFATc1_26")) {
++   sp <- cor.test(gene_vecs[["CD44"]][oc_cells], auc_t[oc_cells, rn],
++                  method = "spearman", exact = FALSE)
++   reg_res <- rbind(reg_res, data.frame(Regulon=rn, Rho=round(sp$estimate,4), P=sp$p.value))
++   cat(sprintf("    %-25s: rho = %+.4f  P = %.2e\n", rn, sp$estimate, sp$p.value))
++ }
+    NFATc1_core10            : rho = -0.0705  P = 1.62e-10
+    NFATc1_corrected         : rho = -0.0965  P = 2.06e-18
+    NFATc1_26                : rho = -0.0699  P = 2.34e-10
+> # ITGB5-NFATc1
+> cat("\n  ITGB5-NFATc1:\n")
+
+
+===== VERBATIM EXCERPT: source lines 515-598 =====
+> # ==============================================================================
+> # SECTION 6: AUCell BOOTSTRAP STABILITY
+> # ==============================================================================
+> cat("\n==========================================================================\n")
+
+==========================================================================
+> cat("[SECTION 6] AUCell BOOTSTRAP STABILITY (20 subsamples)\n")
+[SECTION 6] AUCell BOOTSTRAP STABILITY (20 subsamples)
+> cat("==========================================================================\n")
+==========================================================================
+> n_boot <- 20
+> all_cells <- colnames(seurat_obj)
+> other_cells_set <- setdiff(all_cells, oc_cells)
+> cat(sprintf("  Running %d subsamples (10k cells each, all %d pre-OC retained)...\n", n_boot, length(oc_cells)))
+  Running 20 subsamples (10k cells each, all 8195 pre-OC retained)...
+> boot_res <- data.frame()
+> for (b in 1:n_boot) {
++   set.seed(2024 + b)
++   fill_n <- min(10000 - length(oc_cells), length(other_cells_set))
++   sub_cells <- c(oc_cells, sample(other_cells_set, fill_n))
++   sub_counts <- expr_counts[, sub_cells]
++   sub_ranks <- AUCell_buildRankings(sub_counts, plotStats = FALSE, verbose = FALSE)
++   sub_auc <- AUCell_calcAUC(
++     list(NFKB = tf_regulons$NFKB, NFATc1 = tf_regulons$NFATc1_corrected),
++     sub_ranks, aucMaxRank = ceiling(nrow(sub_counts) * 0.05))
++   rm(sub_ranks, sub_counts); gc()
++   sub_t <- as.data.frame(t(getAUC(sub_auc)))
++   oc_sub <- intersect(oc_cells, rownames(sub_t))
++   sp_n <- cor.test(gene_vecs[["CD44"]][oc_sub], sub_t[oc_sub, "NFKB"], method = "spearman", exact = FALSE)
++   sp_f <- cor.test(gene_vecs[["CD44"]][oc_sub], sub_t[oc_sub, "NFATc1"], method = "spearman", exact = FALSE)
++   boot_res <- rbind(boot_res, data.frame(Iter = b,
++                                          CD44_NFKB_rho = round(sp_n$estimate, 4), CD44_NFATc1_rho = round(sp_f$estimate, 4)))
++   cat(sprintf("  [%2d/%d] NFKB = %+.4f  NFATc1 = %+.4f\n", b, n_boot, sp_n$estimate, sp_f$estimate))
++ }
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [ 1/20] NFKB = +0.1917  NFATc1 = -0.0941
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [ 2/20] NFKB = +0.1912  NFATc1 = -0.0951
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [ 3/20] NFKB = +0.1929  NFATc1 = -0.0950
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [ 4/20] NFKB = +0.1906  NFATc1 = -0.0959
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [ 5/20] NFKB = +0.1914  NFATc1 = -0.0975
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [ 6/20] NFKB = +0.1901  NFATc1 = -0.0955
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [ 7/20] NFKB = +0.1910  NFATc1 = -0.0954
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [ 8/20] NFKB = +0.1918  NFATc1 = -0.0947
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [ 9/20] NFKB = +0.1910  NFATc1 = -0.0933
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [10/20] NFKB = +0.1917  NFATc1 = -0.0953
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [11/20] NFKB = +0.1906  NFATc1 = -0.0959
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [12/20] NFKB = +0.1911  NFATc1 = -0.0961
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [13/20] NFKB = +0.1902  NFATc1 = -0.0958
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [14/20] NFKB = +0.1908  NFATc1 = -0.0958
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [15/20] NFKB = +0.1902  NFATc1 = -0.0956
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [16/20] NFKB = +0.1923  NFATc1 = -0.0961
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [17/20] NFKB = +0.1922  NFATc1 = -0.0958
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [18/20] NFKB = +0.1904  NFATc1 = -0.0970
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [19/20] NFKB = +0.1906  NFATc1 = -0.0970
+Genes in the gene sets NOT available in the dataset: 
+        NFATc1:         3 (12% of 24)  [20/20] NFKB = +0.1919  NFATc1 = -0.0962
+> cat(sprintf("\n  CD44-NFKB:   mean = %+.4f  SD = %.4f  range = [%+.4f, %+.4f]\n",
++             mean(boot_res$CD44_NFKB_rho), sd(boot_res$CD44_NFKB_rho),
++             min(boot_res$CD44_NFKB_rho), max(boot_res$CD44_NFKB_rho)))
+
+  CD44-NFKB:   mean = +0.1912  SD = 0.0008  range = [+0.1901, +0.1929]
+> cat(sprintf("  CD44-NFATc1: mean = %+.4f  SD = %.4f  range = [%+.4f, %+.4f]\n",
++             mean(boot_res$CD44_NFATc1_rho), sd(boot_res$CD44_NFATc1_rho),
++             min(boot_res$CD44_NFATc1_rho), max(boot_res$CD44_NFATc1_rho)))
+  CD44-NFATc1: mean = -0.0957  SD = 0.0010  range = [-0.0975, -0.0933]
+> write.csv(boot_res, file.path(output_dir, "S6_Bootstrap_Stability.csv"), row.names = FALSE)
+
+===== VERBATIM EXCERPT: source lines 612-651 =====
+> # ==============================================================================
+> # SECTION 7: SAMPLE-LEVEL PERMUTATION
+> # ==============================================================================
+> cat("\n==========================================================================\n")
+
+==========================================================================
+> cat("[SECTION 7] SAMPLE-LEVEL PERMUTATION\n")
+[SECTION 7] SAMPLE-LEVEL PERMUTATION
+> cat("==========================================================================\n")
+==========================================================================
+> unique_samps <- unique(samples)
+> samp_means <- data.frame()
+> for (s in unique_samps) {
++   sc <- intersect(colnames(seurat_obj)[samples == s], oc_cells)
++   if (length(sc) < 10) next
++   samp_means <- rbind(samp_means, data.frame(Sample = s,
++                                              Mean_CD44 = mean(gene_vecs[["CD44"]][sc]),
++                                              Mean_NFKB = mean(auc_t[sc, "NFKB"]),
++                                              Mean_NFATc1 = mean(auc_t[sc, "NFATc1_corrected"]),
++                                              N = length(sc)))
++ }
+> cat(sprintf("  Samples with >=10 pre-OC: %d\n", nrow(samp_means)))
+  Samples with >=10 pre-OC: 13
+> obs_s_nkb  <- cor(samp_means$Mean_CD44, samp_means$Mean_NFKB, method = "spearman")
+> obs_s_nfat <- cor(samp_means$Mean_CD44, samp_means$Mean_NFATc1, method = "spearman")
+> cat(sprintf("  Observed sample-level CD44-NFKB:   rho = %+.4f\n", obs_s_nkb))
+  Observed sample-level CD44-NFKB:   rho = -0.2228
+> cat(sprintf("  Observed sample-level CD44-NFATc1: rho = %+.4f\n", obs_s_nfat))
+  Observed sample-level CD44-NFATc1: rho = -0.6190
+> n_perm_s <- 10000
+> null_nkb  <- replicate(n_perm_s, cor(sample(samp_means$Mean_CD44), samp_means$Mean_NFKB, method = "spearman"))
+> null_nfat <- replicate(n_perm_s, cor(sample(samp_means$Mean_CD44), samp_means$Mean_NFATc1, method = "spearman"))
+> p_s_nkb  <- mean(abs(null_nkb) >= abs(obs_s_nkb))
+> p_s_nfat <- mean(abs(null_nfat) >= abs(obs_s_nfat))
+> cat(sprintf("  Permutation P (CD44-NFKB):   %.4f\n", p_s_nkb))
+  Permutation P (CD44-NFKB):   0.4676
+> cat(sprintf("  Permutation P (CD44-NFATc1): %.4f\n", p_s_nfat))
+  Permutation P (CD44-NFATc1): 0.0259
+> cat("  NOTE: With only", nrow(samp_means), "samples, this test has very limited power.\n")
+  NOTE: With only 13 samples, this test has very limited power.

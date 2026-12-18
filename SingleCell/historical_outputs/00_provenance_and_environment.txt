@@ -1,0 +1,11 @@
+PROVENANCE AND ENVIRONMENT RECORD
+
+The two uploaded files Analysis_Submission_Final.R and Analysis_Submission_Final(1).R were byte-identical; neither was treated as a new result or a new run.
+Analysis_Submission_Final.R SHA-256: e57c444bcfed0e9fbe21347da5b330a03a8b634dc5fa2ef77c55246b8b143f5c
+Analysis_Submission_Final(1).R SHA-256: e57c444bcfed0e9fbe21347da5b330a03a8b634dc5fa2ef77c55246b8b143f5c
+Historical workbook "终极代码与结果.xls" SHA-256: 91e8a24b4dcb35bc076b46221f05cd9c637f423099b54ebe2117efd7ea4fb1a2
+
+Historical pySCENIC console environment (copied in 02_pySCENIC_alternative_network.txt):
+R version 4.5.2 (2025-10-31); Seurat 5.4.0; AUCell 1.32.0; seed 2024; recorded date 2026-04-22 08:59:22.
+This is a historical record. No R runtime was available and no R script was executed during preparation of this final package.
+The archival R files contain original local input paths. They must be adapted before any future reuse; no successful future execution is claimed.

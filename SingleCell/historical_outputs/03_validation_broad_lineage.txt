@@ -1,0 +1,19 @@
+VERBATIM HISTORICAL CONSOLE-OUTPUT EXCERPTS
+Source worksheet/file: 37_Sheet15.1.txt
+Purpose and boundary: Exploratory broad osteoclast-lineage GSE225209 output (n=3,322); cell definition and regulon sets differ from the main strict-pre-osteoclast analysis.
+These are prior records, not output from a new run during final revision.
+Line ranges refer to the extracted source worksheet text. Excerpt separators are editorial; copied lines are unchanged.
+
+===== VERBATIM EXCERPT: source lines 771-782 =====
+  Validation PreOsteoclast: 3322 cells
+
+  Validation Receptor-TF:
+  Matched validation cells: 3322 / 3322
+Warning in cor.test.default(r_e[rec_oc][ok], tf_scores_val[rec_oc[ok], tf],  :
+  无法给连结计算精确p值    CD44 × NFATc1: rho=-0.2554 P=1.30e-50
+Warning in cor.test.default(r_e[rec_oc][ok], tf_scores_val[rec_oc[ok], tf],  :
+  无法给连结计算精确p值    CD44 × NFKB: rho=0.1469 P=1.76e-17
+Warning in cor.test.default(r_e[rec_oc][ok], tf_scores_val[rec_oc[ok], tf],  :
+  无法给连结计算精确p值    CD44 × AP1: rho=-0.3196 P=9.43e-80
+Warning in cor.test.default(r_e[rec_oc][ok], tf_scores_val[rec_oc[ok], tf],  :
+  无法给连结计算精确p值    CD44 × STAT3_OC: rho=-0.0005 P=9.76e-01

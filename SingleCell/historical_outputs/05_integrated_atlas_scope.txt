@@ -1,0 +1,23 @@
+VERBATIM HISTORICAL CONSOLE-OUTPUT EXCERPTS
+Source worksheet/file: 02_Sheet1.1.txt
+Purpose and boundary: Historical integrated-object composition: 65,867 cells and BM/NB/LT/NL cell counts. This atlas scope is not equivalent to the seven-BM-library cellular-source subset.
+These are prior records, not output from a new run during final revision.
+Line ranges refer to the extracted source worksheet text. Excerpt separators are editorial; copied lines are unchanged.
+
+===== VERBATIM EXCERPT: source lines 913-928 =====
+> cat("  Part 1 Complete! Summary:\n")
+  Part 1 Complete! Summary:
+> cat("================================================================\n")
+================================================================
+> cat(sprintf("  Total cells: %d\n", ncol(merged)))
+  Total cells: 65867
+> cat(sprintf("  Total genes: %d\n", nrow(merged)))
+  Total genes: 13518
+> cat(sprintf("  Samples: %d (BM=%d, NB=%d, LT=%d, NL=%d)\n",
++             length(unique(merged$sample_id)),
++             sum(merged$sample_type == "BM"),
++             sum(merged$sample_type == "NB"),
++             sum(merged$sample_type == "LT"),
++             sum(merged$sample_type == "NL")))
+  Samples: 21 (BM=26346, NB=12206, LT=15212, NL=12103)
+> cat(sprintf("  Prelim clusters: %d\n", length(unique(merged$prelim_cluster))))

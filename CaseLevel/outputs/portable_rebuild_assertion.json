@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "actual_execution": true,
+  "execution_date": "2026-12-17",
+  "locked_vs_portable_rebuild": "numerically identical after excluding audit metadata",
+  "n_cases": 22,
+  "n_activated": 13,
+  "SPP1_U": 91.5,
+  "SPP1_P": 0.02783022570205647,
+  "CD44_U": 92.0,
+  "CD44_P": 0.025429887575241682,
+  "final_case": "2026-30763",
+  "bootstrap_resamples": 1000000,
+  "bootstrap_seed": 20261217
+}
